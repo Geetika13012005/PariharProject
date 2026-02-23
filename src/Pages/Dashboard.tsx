@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Truck, Users, Star, Package } from 'lucide-react';
 
 interface UserData {
@@ -13,6 +13,22 @@ interface DashboardProps {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ userData }) => {
+
+  // ✅ STATE for dynamic Happy Customers
+  const [happyCustomers, setHappyCustomers] = useState<number>(0);
+
+  // ✅ FETCH user count from backend
+  useEffect(() => {
+    fetch("http://localhost:5000/api/stats/loggedInUsersCount")
+      .then(res => res.json())
+      .then(data => {
+        if (data?.count !== undefined) {
+          setHappyCustomers(data.count);
+        }
+      })
+      .catch(err => console.error("Happy Customers Error:", err));
+  }, []);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
 
@@ -35,8 +51,13 @@ const Dashboard: React.FC<DashboardProps> = ({ userData }) => {
                 <Users className="h-6 w-6 text-purple-600" />
               </div>
               <div className="ml-4 flex-1">
-                <p className="text-sm font-medium text-gray-500">Happy Customers</p>
-                <p className="text-lg font-semibold text-gray-900">10,000+</p>
+                <p className="text-sm font-medium text-gray-500">
+                  Happy Customers
+                </p>
+                {/* ✅ DYNAMIC VALUE */}
+                <p className="text-lg font-semibold text-gray-900">
+                  {happyCustomers}+
+                </p>
               </div>
             </div>
           </div>
@@ -83,7 +104,7 @@ const Dashboard: React.FC<DashboardProps> = ({ userData }) => {
           <h3 className="text-lg font-medium text-gray-900">Our Services</h3>
 
           <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            
+
             <div className="bg-white shadow rounded-lg">
               <div className="px-4 py-5 sm:p-6">
                 <div className="flex items-center mb-3">
